@@ -1,149 +1,175 @@
-# Laravel Mini-CRM
+# Laravel Enterprise Mini-CRM System
 
-A lightweight Customer Relationship Management (CRM) system built with Laravel 11, designed for beginners to practice their skills on a basic CRUD application.
+[![Laravel](https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.2%20%7C%208.3-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://www.php.net)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![Alpine.js](https://img.shields.io/badge/Alpine.js-3.x-8BC0D0?style=for-the-badge&logo=alpinedotjs&logoColor=white)](https://alpinejs.dev)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)]()
 
-## Features
+A robust, clean-architecture **Customer Relationship and Project Tracking (CRM)** system built on **Laravel 11**, **Tailwind CSS**, and **Alpine.js**. Engineered following modern Laravel best practices: typed PHP 8.2 enums, dedicated Form Request validation layers, Soft Delete data recovery, Spatie role-based access control (RBAC), and automated Pest/PHPUnit test suites.
 
-### Core Functionality
-- **User Management** with role-based access control
-- **Client Management** with comprehensive contact and company information
-- **Project Management** with status tracking and deadlines
-- **Task Management** with detailed status options and relationships
+---
 
-### Technical Features
-- Laravel 11 with PHP 8.2+
-- Laravel Breeze for authentication
-- Spatie Laravel Permission for role-based access control
-- Soft Deletes on all models
-- Blade templates with Tailwind CSS
-- Alpine.js for frontend interactivity
-- Pagination on all CRUD listings
-- Form validation with Request classes
-- Database seeding with factories
+## 🏛️ System Architecture & Entity Relationships
 
-## Models & Relationships
+The system enforces strict relational integrity between accounts, corporate clients, deliverables, and actionable tasks:
 
-### Users
-- Extended with `first_name` and `last_name` fields
-- Roles: Admin (full access) and User (limited access)
+```mermaid
+erDiagram
+    USERS ||--o{ PROJECTS : "assigned to / manages"
+    USERS ||--o{ TASKS : "assigned to"
+    CLIENTS ||--o{ PROJECTS : "owns"
+    CLIENTS ||--o{ TASKS : "associated with"
+    PROJECTS ||--|{ TASKS : "contains"
 
-### Clients
-- Contact information (name, email, phone)
-- Company details (name, address, city, zip, VAT)
+    CLIENTS {
+        bigint id PK
+        string company_name
+        string vat_number
+        string email
+        string phone
+        timestamp deleted_at "Soft Deletes"
+    }
 
-### Projects
-- Title and description
-- Assigned user and client relationships
-- Deadline tracking
-- Status management (open, in progress, blocked, cancelled, completed)
+    PROJECTS {
+        bigint id PK
+        string title
+        enum status "Open, InProgress, Blocked, Completed"
+        date deadline
+        timestamp deleted_at "Soft Deletes"
+    }
 
-### Tasks
-- Title and description
-- Assigned user, client, and project relationships
-- Deadline tracking
-- Status management (open, in progress, pending, waiting client, blocked, closed)
-
-## Installation
-
-1. Clone the repository
-```bash
-git clone <repository-url>
-cd Laravel-Mini-CRM
+    TASKS {
+        bigint id PK
+        string title
+        enum status "Open, InProgress, Pending, WaitingClient, Closed"
+        date deadline
+        timestamp deleted_at "Soft Deletes"
+    }
 ```
 
-2. Install dependencies
-```bash
-composer install
-npm install
-```
+---
 
-3. Environment setup
-```bash
-cp .env.example .env
-php artisan key:generate
-```
+## 🌟 Core Architectural Features
 
-4. Database setup
-```bash
-php artisan migrate
-php artisan db:seed
-```
+### 1. 💼 Client & Enterprise Account Governance
+- Complete corporate profile indexing (Company Name, VAT/Tax identification, primary contacts).
+- Audited soft-deletion across all client entities preventing accidental cascade loss.
 
-5. Build frontend assets
-```bash
-npm run build
-```
+### 2. 📊 Milestone Project & Task Management
+- **Type-Safe Domain Enums:** Project and Task statuses are managed via native PHP 8.2 enums (`ProjectStatus`, `TaskStatus`, `RoleEnum`).
+- **Deadline Monitoring & Status Transitions:** Real-time visual status badges (Open $\rightarrow$ In Progress $\rightarrow$ Blocked $\rightarrow$ Cancelled $\rightarrow$ Completed).
+- Cross-relational task assignment tying deliverables directly to the responsible team member, project milestone, and corporate client.
 
-6. Start the development server
-```bash
-php artisan serve
-```
+### 3. 🔐 Granular Role-Based Access Control (RBAC)
+- Powered by `spatie/laravel-permission`:
+  - **Super Admin:** Full system authority, administrative user provisioning, hard-delete permissions, and global audit oversight.
+  - **Staff User:** Scoped authority allowing create/read/update on assigned pipelines with strict delete-lock protection.
 
-## Default Credentials
+### 4. 🧼 Clean Code & Request Layer Separation
+- **Separation of Concerns:** Zero direct controller validation. All payload sanitization and authorization rules are encapsulated in dedicated `StoreClientRequest`, `UpdateProjectRequest`, etc.
+- **Automated Mock Seeding:** Database factories configured for instant multi-user simulation with realistic enterprise data.
 
-After running the database seeder:
+---
 
-- **Admin User**: admin@example.com / password
-- **Regular Users**: 10 seeded users with various email addresses
+## 🛠️ Technology Stack
 
-## Permissions
+| Layer | Technology |
+|---|---|
+| **Backend Framework** | Laravel 11.x |
+| **Language Runtime** | PHP 8.2 / 8.3 |
+| **Authentication** | Laravel Breeze (Sanctum session-based) |
+| **Authorization** | Spatie Laravel-Permission |
+| **Frontend UI** | Blade Component Architecture, Tailwind CSS, Alpine.js |
+| **Asset Bundler** | Vite 5.x |
+| **Testing Suite** | Pest PHP & PHPUnit 11 |
+| **Code Style** | Laravel Pint (PSR-12 compliant) |
 
-### Admin Role
-- Full CRUD access to all resources
-- User management capabilities
+---
 
-### User Role
-- View all entries
-- Create and update entries
-- Cannot delete entries
-
-## Development
-
-This project uses:
-- **Pest** for testing
-- **Laravel Pint** for code formatting
-- **Vite** for asset compilation
-
-### Running Tests
-```bash
-php artisan test
-```
-
-### Code Formatting
-```bash
-./vendor/bin/pint
-```
-
-## Project Structure
+## 📂 Domain Directory Layout
 
 ```
 app/
-├── Models/
-│   ├── User.php
-│   ├── Client.php
-│   ├── Project.php
-│   └── Task.php
 ├── Enums/
-│   ├── ProjectStatus.php
-│   ├── TaskStatus.php
-│   ├── RoleEnum.php
-│   └── PermissionEnum.php
-└── Http/Requests/
-    └── [Store/Update]Request classes
+│   ├── ProjectStatus.php       # PHP 8.2 Backed Enum for Projects
+│   ├── TaskStatus.php          # PHP 8.2 Backed Enum for Tasks
+│   ├── RoleEnum.php            # RBAC Role Definitions
+│   └── PermissionEnum.php      # Granular Capability Keys
+├── Http/
+│   ├── Controllers/            # Resource Controllers
+│   └── Requests/               # Form Request Validation Classes
+├── Models/
+│   ├── Client.php              # Client Entity with SoftDeletes
+│   ├── Project.php             # Project Milestone Model
+│   ├── Task.php                # Actionable Item Model
+│   └── User.php                # Extended Identity Model
+database/
+├── factories/                  # Realistic Fake Data Generators
+└── seeders/                    # Deterministic Demo Data Seeder
 ```
 
-## Learning Outcomes
+---
 
-This project is designed to help Laravel beginners practice:
-- CRUD operations with proper validation
-- Database relationships and migrations
-- Role-based access control
-- Form requests and validation
-- Factory pattern for seeding
-- Soft deletes implementation
-- Blade templating with components
-- Asset management with Vite
+## ⚙️ Local Development & Quick Start
 
-## License
+### Prerequisites
+- **PHP:** `>= 8.2`
+- **Composer:** `>= 2.5`
+- **Node.js & NPM:** `Node 18+` / `NPM 9+`
+- **Database:** MySQL 8.0+ or SQLite 3
 
-MIT License
+### Step-by-Step Setup
+
+```bash
+# 1. Clone repository
+git clone https://github.com/alramim07/laravel-mini-crm.git
+cd laravel-mini-crm
+
+# 2. Install dependencies
+composer install
+npm install
+
+# 3. Environment configuration
+cp .env.example .env
+php artisan key:generate
+
+# 4. Database migrations & seed test accounts
+php artisan migrate --seed
+
+# 5. Compile frontend assets
+npm run build
+
+# 6. Start local server
+php artisan serve
+```
+
+System will be available at: `http://127.0.0.1:8000`.
+
+---
+
+## 🔑 Default Seeded Credentials
+
+After running `php artisan migrate --seed`:
+
+| Role | Email | Password | Access Level |
+|---|---|---|---|
+| **System Admin** | `admin@example.com` | `password` | Unrestricted CRUD & User Provisioning |
+| **Standard User**| *(10 seeded accounts)* | `password` | Create & Edit Assigned Tasks/Clients |
+
+---
+
+## 🧪 Testing & Code Quality
+
+```bash
+# Run automated feature & unit tests
+php artisan test
+
+# Verify PSR-12 code style formatting
+./vendor/bin/pint --test
+```
+
+---
+
+## 📄 License
+Distributed under the [MIT License](LICENSE).
